@@ -554,6 +554,8 @@ import sys as _sys
 _sys.path.insert(0, str(Path(__file__).parent))
 import nb2_final_cells
 nb2_final_cells.add(md, code)
+import nb2_pqc_validation_cells
+nb2_pqc_validation_cells.add(md, code)
 
 # ============================================================================
 md("""
@@ -567,6 +569,8 @@ md("""
 | HYBRID_MAXIMUM/QKD_EXPERIMENTAL cost ~4-6+ seconds, dominated by SLH-DSA | 21, 36-37 |
 | SLH-DSA-SHA2-128s signing stays ~1 s even with a compiled backend (pqcrypto), ~100x ML-DSA-65: mostly a parameter-set cost, partly implementation | 14, 35c |
 | Native `liboqs` PQC backend unavailable in this environment (no C/CMake toolchain) | 35b |
+| End to end, compiled PQC costs ~28x classical and ML-DSA signing is ~95% of it; PQC adds a fixed ~4.4 KB per message | 35d |
+| The ~15 s reference SLH-DSA signing figure is not reproduced by the controlled run (4.33 s, n = 3) | 35c |
 
 ## 39. Scientific Contribution
 
@@ -581,8 +585,9 @@ data, they do not clear a pre-specified cost bar.
 
 See `docs/research/layer2/LAYER2_LIMITATIONS.md` and
 `docs/research/integration/LAYER1_LAYER2_INTEGRATION_EXPERIMENT_RESULTS.md` for the full itemized lists —
-summarized: pure-Python PQC performance is not production-representative and a native `liboqs` backend could not
-be installed in this environment (no C/CMake toolchain); no concurrency/load testing exists; the policy
+summarized: PQC timings come from one desktop (pure-Python reference and compiled `pqcrypto`; absolute ms shift with
+machine state) and a native `liboqs` backend could not be installed (no C/CMake toolchain); conformance evidence is
+cross-backend interoperability, not NIST known-answer tests; no concurrency/load testing exists; the policy
 ablation's null result for categorical-vs-continuous may be dataset-specific; Policy D's sample is small (n=250);
 the Qiskit BB84 cross-validation used a reduced per-trial bit count (200 vs. 2000) to bound simulator overhead.
 
@@ -599,11 +604,12 @@ physical QKD security is made.
 
 | Establishes | Does Not Establish |
 |---|---|
-| Classical + standardized PQC (ML-KEM/ML-DSA/SLH-DSA) can be integrated into a common transaction-security architecture | Universal PQC algorithm performance (pure-Python only) |
+| Classical + standardized PQC (ML-KEM/ML-DSA/SLH-DSA) can be integrated into a common transaction-security architecture | Universal PQC algorithm performance (one machine, two software backends) |
 | BB84 simulator reproduces expected eavesdropping/noise behavior under stated conditions (30/30 detection) | Physical QKD security or hardware quantum communication |
 | An independent Qiskit circuit implementation cross-validates the protocol-level BB84 simulator (agreement within 0.62 pp across 6 conditions) | That circuit-level simulation is physical QKD -- it is not |
 | Fraud risk and cryptographic-quantum-threat posture must be modeled as separate axes | Risk-adaptive security is universally ineffective (only tested configurations failed their cost budget) |
-| Real, repeated-measurement cryptographic benchmarks characterize genuine PQC migration cost | That this cost is representative of optimized/native PQC implementations (native `liboqs` backend attempted, unavailable in this environment) |
+| Real, repeated-measurement cryptographic benchmarks characterize genuine PQC migration cost, and the reference and compiled backends interoperate for all 8 parameter sets | That this cost transfers to other hardware or to native `liboqs` (attempted, unavailable in this environment) |
+| Tamper, wrong-key and replay attempts are rejected at the expected stage (45/45) | Production readiness or side-channel resistance |
 
 ## 42. Layer 3 — Future Work
 
