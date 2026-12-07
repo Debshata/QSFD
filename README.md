@@ -49,7 +49,7 @@ the baseline.
 | RQ1 | How do strong classical and quantum models compare for highly imbalanced fraud detection? | Classical (XGBoost) leads on both production and controlled benchmarks | `docs/research/layer1/QUANTUM_GATE_RESULT.md` |
 | RQ2 | Can observable locality materially improve a variational quantum fraud classifier without increasing quantum resources? | **Yes — statistically supported** | 20-seed paired experiment, below |
 | RQ3 | Does the improved QML representation provide statistically verified incremental utility beyond strong classical controls? | **No — not verified** | Classical capacity control, below |
-| RQ4 | What overhead arises from introducing standardized post-quantum primitives into the transaction-security layer? | Substantial and strongly implementation-dependent: compiled `pqcrypto` is 3.4-62x faster than the pure-Python reference; SLH-DSA-128s signing stays ~1.3 s even compiled (see Final Layer 2 Results) | `docs/research/layer2/LAYER2_RESULTS.md` |
+| RQ4 | What overhead arises from introducing standardized post-quantum primitives into the transaction-security layer? | Substantial and strongly implementation-dependent: compiled `pqcrypto` is 3.4-62x faster than the pure-Python reference; SLH-DSA-128s signing stays ~1.3 s even compiled; end to end, compiled PQC costs ~28× classical and the reference ~10× compiled | `docs/research/layer2/PQC_FINAL_RESULTS.md` |
 | RQ5 | Does the implemented BB84 simulator reproduce expected eavesdropping/noise behavior? | **Yes, under stated simulation conditions** (30/30 trials) | `results/layer2/bb84_summary.csv` |
 | RQ6 | Can Layer 1 risk intelligence improve Layer 2 security orchestration under a pre-specified operational cost budget? | **Not under the tested configurations** | `docs/research/integration/LAYER1_LAYER2_INTEGRATION_EXPERIMENT_RESULTS.md` |
 | RQ7 | What architectural lesson emerges from integrating fraud risk, QML, PQC, and simulated QKD? | Fraud risk and cryptographic-quantum-threat posture must be modeled as separate axes, not one derived from the other | See diagram above |
@@ -128,14 +128,28 @@ QML addresses *prediction*; PQC addresses *cryptographic resilience against futu
 ![Layer 2 cryptographic workflow](artifacts/figures/diagrams/layer2_crypto_workflow.png)
 
 Post-quantum key/signature material is substantially larger than classical equivalents (ML-DSA-65's signature is
-~47× ECDSA's; SLH-DSA's is ~112×), and signing latency varies by algorithm — ML-DSA's rejection-sampling
-construction gives it genuinely high variance (86–1494ms across 30 runs), while SLH-DSA-SHA2-128s required
-~15 seconds per signature **in this project's pure-Python implementation**. The project evaluates both a reference pure-Python backend and a compiled optimized backend (`pqcrypto`), so
-implementation overhead can be separated from primitive-level cost (see *Final Layer 2 Results* below; the ~15 s
-SLH-DSA figure is preserved as reference-implementation history and is not reproduced by the controlled re-measurement).
-Native `liboqs` was attempted and could not be built (no CMake/MSVC); **no liboqs measurements exist**. Full benchmarks:
-[`LAYER2_FINAL_RESULTS.md`](docs/research/layer2/LAYER2_FINAL_RESULTS.md), [`LAYER2_RESULTS.md`](docs/research/layer2/LAYER2_RESULTS.md),
-[`LAYER2_LIMITATIONS.md`](docs/research/layer2/LAYER2_LIMITATIONS.md).
+~47× ECDSA's; SLH-DSA's is ~112×), and signing latency varies by algorithm. ML-DSA's rejection-sampling loop gives
+signing the widest spread of any lattice operation (reference ML-DSA-65 sign: median 45 ms, range 25-143 ms, n = 30),
+and SLH-DSA-SHA2-128s signing takes 4.3 s in the pure-Python reference (n = 3) and 1.3 s compiled. The project
+evaluates both a reference pure-Python backend and a compiled optimized backend (`pqcrypto`), so implementation
+overhead can be separated from primitive-level cost. An earlier ~15 s reference SLH-DSA figure is preserved as history
+and is not reproduced. Native `liboqs` could not be built (no CMake/MSVC); **no liboqs measurements exist**.
+
+**PQC layer results** ([`PQC_FINAL_RESULTS.md`](docs/research/layer2/PQC_FINAL_RESULTS.md),
+[`PQC_IMPLEMENTATION_AUDIT.md`](docs/audits/PQC_IMPLEMENTATION_AUDIT.md)):
+
+- The two independent backends interoperate (keys, ciphertexts and signatures cross between them) for all eight
+  parameter sets: 65/65 checks. NIST known-answer vectors were not available offline and are not claimed.
+- In one banking-transaction workflow (sign, key establishment, AES-256-GCM, replay check, decrypt, verify), compiled
+  ML-KEM-768 + ML-DSA-65 costs about **28×** the classical ECDH + ECDSA time, the pure-Python reference about **10×** the
+  compiled one, and a hybrid (both classical and PQC) about **1.04×** PQC alone. Signing dominates.
+- PQC adds a fixed ~4.4 KB per message: 15× expansion for a 314-byte transaction, 1.07× for 64 KB.
+- 45/45 tamper, wrong-key and replay cases are rejected at the expected stage.
+- Absolute milliseconds depend on machine state (this machine ran ~2.9× slower on the re-run date); ratios are the
+  comparable quantity.
+
+Older benchmark write-ups: [`LAYER2_FINAL_RESULTS.md`](docs/research/layer2/LAYER2_FINAL_RESULTS.md),
+[`LAYER2_RESULTS.md`](docs/research/layer2/LAYER2_RESULTS.md), [`LAYER2_LIMITATIONS.md`](docs/research/layer2/LAYER2_LIMITATIONS.md).
 
 ### BB84 Simulation
 
@@ -249,7 +263,7 @@ src/
   fraud_engine/        Production inference engine + FraudAssessment contract
   security/            Layer 2: classical/, pqc/, qkd/, policy/, integration/, benchmarking/
   data/                Dataset loading, preprocessing, leakage validation
-tests/                 228 tests (195 Layer 1 + 33 Layer 2/integration)
+tests/                 300 tests (pytest)
 scripts/
   research/            Historical Layer 1 experiment scripts
   security/            Layer 2 benchmark scripts
@@ -259,7 +273,7 @@ scripts/
 config/                YAML configuration (datasets, classical, qml, risk policy)
 models/                Trained model artifacts (classical + QML)
 reports/               Layer 1 evaluation reports, QML experimental results, reports/materials/ (final-report source)
-results/               layer1/, layer2/, integration/ -- every experiment's CSV/JSON/NPZ artifacts
+results/               layer1/, layer2/, pqc/, integration/, ibm_quantum/, final/ -- see results/RESULTS_MANIFEST.md
 docs/                  project/ (traceability), protocols/ (locked splits, pre-specified protocols), research/ (all findings)
 artifacts/figures/     Notebook and report figures, organized by layer + diagrams/ (Mermaid-rendered)
 artifacts/diagrams_src/  Mermaid (.mmd) source for every conceptual/architecture diagram
@@ -278,7 +292,18 @@ python -m pip install -r requirements.txt
 python -m pytest -q
 ```
 
-228 tests, 0 failures at time of writing.
+300 tests, 0 failures at time of writing (2026-12-07).
+
+Reproducing the PQC results (no IBM account needed): see
+[`docs/reproducibility/REPRODUCING_RESULTS.md`](docs/reproducibility/REPRODUCING_RESULTS.md).
+
+```bash
+python scripts/security/run_pqc_conformance.py
+python scripts/security/analyze_pqc_backends.py
+python scripts/security/run_pqc_banking_experiments.py
+```
+
+IBM Quantum credentials, if ever needed, go in a local `.env` (template: `.env.example`); never commit them.
 
 ## Research Notebooks
 
@@ -313,7 +338,14 @@ architecture-level result exists (Local-Sum observable design), and it does not 
 superiority, quantum supremacy, or physical quantum-secure communication. Readers — researchers, evaluators, or
 recruiters — should come away understanding both what worked and what did not, and why each boundary matters.
 
+## Citation
+
+See [`CITATION.cff`](CITATION.cff).
+
 ## Full Documentation Index
+
+- [`docs/RESEARCH_INDEX.md`](docs/RESEARCH_INDEX.md) — where every finding and its evidence lives
+- [`docs/research/CLAIM_EVIDENCE_MATRIX.md`](docs/research/CLAIM_EVIDENCE_MATRIX.md), [`results/RESULTS_MANIFEST.md`](results/RESULTS_MANIFEST.md)
 
 - [`docs/project/PROJECT_REQUIREMENTS_TRACEABILITY.md`](docs/project/PROJECT_REQUIREMENTS_TRACEABILITY.md)
 - [`docs/research/layer1/`](docs/research/layer1/), [`docs/research/layer2/`](docs/research/layer2/), [`docs/research/integration/`](docs/research/integration/), [`docs/research/literature/`](docs/research/literature/)

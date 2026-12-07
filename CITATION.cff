@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "If you use this software or its results, please cite it as below."
+title: "QSFD: Quantum-Secure Fraud Detection Using QML and Post-Quantum Cryptography"
+type: software
+authors:
+  - family-names: Jaiswal
+    given-names: Shreyansh
+  - family-names: Chaubey
+    given-names: Abhishek
+  - family-names: Choudhury
+    given-names: Debshata
+affiliation: "Amity School of Engineering & Technology, Amity University, India"
+repository-code: "https://github.com/Debshata/QSFD"
+version: 0.2.0
+date-released: 2026-12-07
+keywords:
+  - post-quantum cryptography
+  - ML-KEM
+  - ML-DSA
+  - SLH-DSA
+  - quantum machine learning
+  - fraud detection
+  - BB84
+abstract: >-
+  Research prototype studying fraud detection and transaction security for digital banking.
+  Compares classical and quantum machine-learning fraud models, benchmarks FIPS 203/204/205
+  post-quantum primitives across a pure-Python reference and a compiled backend inside a banking
+  transaction workflow, and cross-validates simulated BB84. Not production cryptography; no quantum
+  advantage or physical QKD is claimed.
