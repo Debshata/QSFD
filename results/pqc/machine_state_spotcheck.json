@@ -1,0 +1,9 @@
+{
+  "purpose": "Explain why absolute latencies in results/pqc/banking_*.csv are higher than results/layer2/pqcrypto_raw.csv for identical primitives",
+  "date": "2026-12-07",
+  "method": "pqcrypto backend, 5 warm-ups then 200 timed calls each, time.perf_counter_ns, same machine, run right after the interleaved banking experiment",
+  "ml_dsa_65_sign_median_ms": {"2026-10-07_layer2_benchmark": 9.4546, "2026-12-07_spotcheck": 27.095},
+  "ml_kem_768_encaps_median_ms": {"2026-10-07_layer2_benchmark": 0.0876, "2026-12-07_spotcheck": 0.2528},
+  "slowdown_factor_approx": 2.9,
+  "interpretation": "The machine itself ran about 2.9x slower on this date (power/thermal state or background load; not diagnosed). Within-run ratios between configurations are the comparable quantity; absolute milliseconds are machine-state dependent."
+}
