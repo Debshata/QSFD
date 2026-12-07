@@ -1,0 +1,457 @@
+{
+  "generated_utc": "2026-12-07T03:09:04+00:00",
+  "python": "3.14.3",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "backends": {
+    "pqcrypto": {
+      "available": true,
+      "version": "1.0.0"
+    },
+    "reference_python": {
+      "available": true,
+      "libraries": {
+        "kyber-py": "1.2.0",
+        "dilithium-py": "1.4.0",
+        "slh-dsa": "0.2.5"
+      }
+    }
+  },
+  "kat_vectors": "not available offline; conformance evidence is cross-backend interoperability only",
+  "n_checks": 65,
+  "n_failed": 0,
+  "checks": [
+    {
+      "alg": "ML-KEM-512",
+      "check": "ref_keygen->opt_encaps->ref_decaps",
+      "trials": 5,
+      "passed": 5
+    },
+    {
+      "alg": "ML-KEM-512",
+      "check": "opt_keygen->ref_encaps->opt_decaps",
+      "trials": 5,
+      "passed": 5
+    },
+    {
+      "alg": "ML-KEM-512",
+      "check": "reference_python: tampered_ct_gives_different_secret",
+      "trials": 5,
+      "passed": 5
+    },
+    {
+      "alg": "ML-KEM-512",
+      "check": "pqcrypto: tampered_ct_gives_different_secret",
+      "trials": 5,
+      "passed": 5
+    },
+    {
+      "alg": "ML-KEM-512",
+      "check": "pqcrypto: wrong_sk_gives_different_secret",
+      "trials": 1,
+      "passed": 1
+    },
+    {
+      "alg": "ML-KEM-512",
+      "check": "reference_python: truncated_ct_raises",
+      "trials": 1,
+      "passed": 1
+    },
+    {
+      "alg": "ML-KEM-512",
+      "check": "pqcrypto: truncated_ct_raises",
+      "trials": 1,
+      "passed": 1
+    },
+    {
+      "alg": "ML-KEM-512",
+      "check": "size_match_ref_vs_opt",
+      "trials": 1,
+      "passed": 1,
+      "sizes": {
+        "public_key": 800,
+        "secret_key": 1632,
+        "ciphertext": 768,
+        "shared_secret": 32
+      }
+    },
+    {
+      "alg": "ML-KEM-768",
+      "check": "ref_keygen->opt_encaps->ref_decaps",
+      "trials": 5,
+      "passed": 5
+    },
+    {
+      "alg": "ML-KEM-768",
+      "check": "opt_keygen->ref_encaps->opt_decaps",
+      "trials": 5,
+      "passed": 5
+    },
+    {
+      "alg": "ML-KEM-768",
+      "check": "reference_python: tampered_ct_gives_different_secret",
+      "trials": 5,
+      "passed": 5
+    },
+    {
+      "alg": "ML-KEM-768",
+      "check": "pqcrypto: tampered_ct_gives_different_secret",
+      "trials": 5,
+      "passed": 5
+    },
+    {
+      "alg": "ML-KEM-768",
+      "check": "pqcrypto: wrong_sk_gives_different_secret",
+      "trials": 1,
+      "passed": 1
+    },
+    {
+      "alg": "ML-KEM-768",
+      "check": "reference_python: truncated_ct_raises",
+      "trials": 1,
+      "passed": 1
+    },
+    {
+      "alg": "ML-KEM-768",
+      "check": "pqcrypto: truncated_ct_raises",
+      "trials": 1,
+      "passed": 1
+    },
+    {
+      "alg": "ML-KEM-768",
+      "check": "size_match_ref_vs_opt",
+      "trials": 1,
+      "passed": 1,
+      "sizes": {
+        "public_key": 1184,
+        "secret_key": 2400,
+        "ciphertext": 1088,
+        "shared_secret": 32
+      }
+    },
+    {
+      "alg": "ML-KEM-1024",
+      "check": "ref_keygen->opt_encaps->ref_decaps",
+      "trials": 5,
+      "passed": 5
+    },
+    {
+      "alg": "ML-KEM-1024",
+      "check": "opt_keygen->ref_encaps->opt_decaps",
+      "trials": 5,
+      "passed": 5
+    },
+    {
+      "alg": "ML-KEM-1024",
+      "check": "reference_python: tampered_ct_gives_different_secret",
+      "trials": 5,
+      "passed": 5
+    },
+    {
+      "alg": "ML-KEM-1024",
+      "check": "pqcrypto: tampered_ct_gives_different_secret",
+      "trials": 5,
+      "passed": 5
+    },
+    {
+      "alg": "ML-KEM-1024",
+      "check": "pqcrypto: wrong_sk_gives_different_secret",
+      "trials": 1,
+      "passed": 1
+    },
+    {
+      "alg": "ML-KEM-1024",
+      "check": "reference_python: truncated_ct_raises",
+      "trials": 1,
+      "passed": 1
+    },
+    {
+      "alg": "ML-KEM-1024",
+      "check": "pqcrypto: truncated_ct_raises",
+      "trials": 1,
+      "passed": 1
+    },
+    {
+      "alg": "ML-KEM-1024",
+      "check": "size_match_ref_vs_opt",
+      "trials": 1,
+      "passed": 1,
+      "sizes": {
+        "public_key": 1568,
+        "secret_key": 3168,
+        "ciphertext": 1568,
+        "shared_secret": 32
+      }
+    },
+    {
+      "alg": "ML-DSA-44",
+      "check": "opt_sign->ref_verify",
+      "trials": 5,
+      "passed": 5
+    },
+    {
+      "alg": "ML-DSA-44",
+      "check": "ref_sign->opt_verify",
+      "trials": 5,
+      "passed": 5
+    },
+    {
+      "alg": "ML-DSA-44",
+      "check": "pqcrypto: modified_message_rejected",
+      "trials": 1,
+      "passed": 1
+    },
+    {
+      "alg": "ML-DSA-44",
+      "check": "pqcrypto: modified_signature_rejected",
+      "trials": 1,
+      "passed": 1
+    },
+    {
+      "alg": "ML-DSA-44",
+      "check": "pqcrypto: wrong_public_key_rejected",
+      "trials": 1,
+      "passed": 1
+    },
+    {
+      "alg": "ML-DSA-44",
+      "check": "pqcrypto: truncated_signature_rejected",
+      "trials": 1,
+      "passed": 1
+    },
+    {
+      "alg": "ML-DSA-44",
+      "check": "reference: modified_signature_rejected",
+      "trials": 1,
+      "passed": 1
+    },
+    {
+      "alg": "ML-DSA-44",
+      "check": "reference: modified_message_rejected",
+      "trials": 1,
+      "passed": 1
+    },
+    {
+      "alg": "ML-DSA-44",
+      "check": "sizes",
+      "trials": 1,
+      "passed": 1,
+      "sizes": {
+        "public_key": 1312,
+        "secret_key": 2560,
+        "signature": 2420
+      }
+    },
+    {
+      "alg": "ML-DSA-65",
+      "check": "opt_sign->ref_verify",
+      "trials": 5,
+      "passed": 5
+    },
+    {
+      "alg": "ML-DSA-65",
+      "check": "ref_sign->opt_verify",
+      "trials": 5,
+      "passed": 5
+    },
+    {
+      "alg": "ML-DSA-65",
+      "check": "pqcrypto: modified_message_rejected",
+      "trials": 1,
+      "passed": 1
+    },
+    {
+      "alg": "ML-DSA-65",
+      "check": "pqcrypto: modified_signature_rejected",
+      "trials": 1,
+      "passed": 1
+    },
+    {
+      "alg": "ML-DSA-65",
+      "check": "pqcrypto: wrong_public_key_rejected",
+      "trials": 1,
+      "passed": 1
+    },
+    {
+      "alg": "ML-DSA-65",
+      "check": "pqcrypto: truncated_signature_rejected",
+      "trials": 1,
+      "passed": 1
+    },
+    {
+      "alg": "ML-DSA-65",
+      "check": "reference: modified_signature_rejected",
+      "trials": 1,
+      "passed": 1
+    },
+    {
+      "alg": "ML-DSA-65",
+      "check": "reference: modified_message_rejected",
+      "trials": 1,
+      "passed": 1
+    },
+    {
+      "alg": "ML-DSA-65",
+      "check": "sizes",
+      "trials": 1,
+      "passed": 1,
+      "sizes": {
+        "public_key": 1952,
+        "secret_key": 4032,
+        "signature": 3309
+      }
+    },
+    {
+      "alg": "ML-DSA-87",
+      "check": "opt_sign->ref_verify",
+      "trials": 5,
+      "passed": 5
+    },
+    {
+      "alg": "ML-DSA-87",
+      "check": "ref_sign->opt_verify",
+      "trials": 5,
+      "passed": 5
+    },
+    {
+      "alg": "ML-DSA-87",
+      "check": "pqcrypto: modified_message_rejected",
+      "trials": 1,
+      "passed": 1
+    },
+    {
+      "alg": "ML-DSA-87",
+      "check": "pqcrypto: modified_signature_rejected",
+      "trials": 1,
+      "passed": 1
+    },
+    {
+      "alg": "ML-DSA-87",
+      "check": "pqcrypto: wrong_public_key_rejected",
+      "trials": 1,
+      "passed": 1
+    },
+    {
+      "alg": "ML-DSA-87",
+      "check": "pqcrypto: truncated_signature_rejected",
+      "trials": 1,
+      "passed": 1
+    },
+    {
+      "alg": "ML-DSA-87",
+      "check": "reference: modified_signature_rejected",
+      "trials": 1,
+      "passed": 1
+    },
+    {
+      "alg": "ML-DSA-87",
+      "check": "reference: modified_message_rejected",
+      "trials": 1,
+      "passed": 1
+    },
+    {
+      "alg": "ML-DSA-87",
+      "check": "sizes",
+      "trials": 1,
+      "passed": 1,
+      "sizes": {
+        "public_key": 2592,
+        "secret_key": 4896,
+        "signature": 4627
+      }
+    },
+    {
+      "alg": "SLH-DSA-SHA2-128s",
+      "check": "opt_sign->ref_verify",
+      "trials": 1,
+      "passed": 1
+    },
+    {
+      "alg": "SLH-DSA-SHA2-128s",
+      "check": "ref_sign->opt_verify",
+      "trials": 1,
+      "passed": 1
+    },
+    {
+      "alg": "SLH-DSA-SHA2-128s",
+      "check": "pqcrypto: modified_message_rejected",
+      "trials": 1,
+      "passed": 1
+    },
+    {
+      "alg": "SLH-DSA-SHA2-128s",
+      "check": "pqcrypto: modified_signature_rejected",
+      "trials": 1,
+      "passed": 1
+    },
+    {
+      "alg": "SLH-DSA-SHA2-128s",
+      "check": "pqcrypto: wrong_public_key_rejected",
+      "trials": 1,
+      "passed": 1
+    },
+    {
+      "alg": "SLH-DSA-SHA2-128s",
+      "check": "pqcrypto: truncated_signature_rejected",
+      "trials": 1,
+      "passed": 1
+    },
+    {
+      "alg": "SLH-DSA-SHA2-128s",
+      "check": "sizes",
+      "trials": 1,
+      "passed": 1,
+      "sizes": {
+        "public_key": 32,
+        "secret_key": 64,
+        "signature": 7856
+      }
+    },
+    {
+      "alg": "SLH-DSA-SHA2-128f",
+      "check": "opt_sign->ref_verify",
+      "trials": 1,
+      "passed": 1
+    },
+    {
+      "alg": "SLH-DSA-SHA2-128f",
+      "check": "ref_sign->opt_verify",
+      "trials": 1,
+      "passed": 1
+    },
+    {
+      "alg": "SLH-DSA-SHA2-128f",
+      "check": "pqcrypto: modified_message_rejected",
+      "trials": 1,
+      "passed": 1
+    },
+    {
+      "alg": "SLH-DSA-SHA2-128f",
+      "check": "pqcrypto: modified_signature_rejected",
+      "trials": 1,
+      "passed": 1
+    },
+    {
+      "alg": "SLH-DSA-SHA2-128f",
+      "check": "pqcrypto: wrong_public_key_rejected",
+      "trials": 1,
+      "passed": 1
+    },
+    {
+      "alg": "SLH-DSA-SHA2-128f",
+      "check": "pqcrypto: truncated_signature_rejected",
+      "trials": 1,
+      "passed": 1
+    },
+    {
+      "alg": "SLH-DSA-SHA2-128f",
+      "check": "sizes",
+      "trials": 1,
+      "passed": 1,
+      "sizes": {
+        "public_key": 32,
+        "secret_key": 64,
+        "signature": 17088
+      }
+    }
+  ]
+}
