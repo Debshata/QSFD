@@ -1,0 +1,7 @@
+source_type,item,logical_qubits,two_qubit_gates,bits_factored
+QSFD measurement,Shor compiled N=15,12,230,4
+QSFD measurement,Shor generic N=15,12,1858,4
+QSFD measurement,Shor generic N=21,15,40121,5
+literature,RSA-2048 (Gidney & Ekera 2021),6166,2700000000.0,2048
+literature,RSA-3072 (Roetteler et al. 2017 / Gidney & Ekera 2021),6146,9900000000.0,3072
+literature,ECC P-256 (Roetteler et al. 2017),2330,130000000000.0,256

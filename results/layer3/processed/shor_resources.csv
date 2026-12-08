@@ -1,0 +1,7 @@
+construction,N,a,logical_qubits,counting_qubits,work_qubits,controlled_modmul_blocks,target,num_qubits,active_qubits,depth,two_qubit_depth,two_qubit_gates,one_qubit_gates,ops
+compiled,15,2,12,8,4,2,all_to_all,12,12,363,170,230,447,"{'rz': 380, 'cx': 230, 'sx': 66, 'measure': 8, 'x': 1}"
+compiled,15,2,12,8,4,2,FakeMarrakesh,156,12,867,237,348,1167,"{'sx': 659, 'rz': 506, 'cz': 348, 'measure': 8, 'x': 2}"
+generic,15,2,12,8,4,8,all_to_all,12,12,4350,1802,1858,4203,"{'rz': 3109, 'cx': 1858, 'sx': 1093, 'measure': 8, 'x': 1}"
+generic,15,2,12,8,4,8,FakeMarrakesh,156,19,7575,1980,2131,9180,"{'sx': 4847, 'rz': 4133, 'cz': 2131, 'x': 200, 'measure': 8}"
+generic,21,2,15,10,5,10,all_to_all,15,15,95279,39882,40121,89198,"{'rz': 66148, 'cx': 40121, 'sx': 23049, 'measure': 10, 'x': 1}"
+generic,21,2,15,10,5,10,FakeMarrakesh,156,15,167359,43725,46575,198789,"{'sx': 104929, 'rz': 89444, 'cz': 46575, 'x': 4416, 'measure': 10}"

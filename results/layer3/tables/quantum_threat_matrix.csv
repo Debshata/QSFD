@@ -1,0 +1,7 @@
+layer2_primitive,quantum_threat,layer3_evidence,current_practical_attack,qsfd_response
+RSA-3072 (signatures/key transport baseline),Shor: integer factoring,"L3-E1..E4 toy order finding (N = 15, 21) + Gidney-Ekera / Roetteler et al. estimates",No: needs thousands of logical qubits and billions of Toffolis on a fault-tolerant machine,Migrate signatures and key establishment to ML-DSA / ML-KEM (Layer 2)
+"ECC P-256 (ECDH, ECDSA)",Shor: elliptic-curve discrete logarithm,"Literature only (Proos-Zalka; Roetteler et al.): ~2330 logical qubits, fewer than RSA-3072",No,"ML-KEM-768 / ML-DSA-65, or hybrid during migration (Layer 2 config D)"
+AES-256-GCM,Grover: generic key search,L3-E6..E11 toy Grover (N <= 64) + NIST / Mandal et al. cost thresholds (2^285-2^298 gate x depth),No,Keep 256-bit keys; idealized Grover leaves ~2^128 queries
+ML-KEM-768,No known Shor-type attack; generic Grover-type speedups only,Not tested in Layer 3 (outside scope); rests on lattice cryptanalysis literature and FIPS 203,None known,Primary KEM
+ML-DSA-65,No known Shor-type attack; generic speedups only,Not tested in Layer 3; FIPS 204,None known,Primary signature
+SLH-DSA-SHA2-128s,Hash-based: generic quantum search lowers hash security margins,Not tested in Layer 3; FIPS 205 parameter choice already accounts for generic quantum search,None known,Conservative backup signature
