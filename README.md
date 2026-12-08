@@ -219,6 +219,8 @@ largest scale that is honest to simulate and measures how far they are from a re
 (`src/quantum_attacks/`, Qiskit Aer, ideal and noisy: depolarizing grid plus the `FakeMarrakesh` device model;
 protocol written before the final runs: [`EXPERIMENT_PROTOCOL.md`](docs/research/layer3/EXPERIMENT_PROTOCOL.md)).
 
+![Layer 3: Shor and Grover pipelines and the gap to cryptographic scale](artifacts/figures/diagrams/layer3_quantum_threat.png)
+
 **Shor.** Full pipeline: gcd check → quantum order finding (QPE) → continued fractions → order validation → gcds.
 Factors are never hard-coded. Two constructions, disclosed everywhere: a *compiled* N = 15 circuit (small, but it
 relies on knowing the order in advance, as published small-N demos do) and a *generic* one (no prior knowledge, but its

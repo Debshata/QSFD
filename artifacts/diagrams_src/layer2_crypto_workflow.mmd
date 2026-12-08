@@ -5,8 +5,13 @@ flowchart TB
     end
     subgraph R2[" "]
         direction LR
-        D[HKDF-SHA256<br/>to AES-256 key] --> E[AES-256-GCM<br/>authenticated encryption] --> F[Digital signature<br/>ECDSA / ML-DSA / SLH-DSA]
+        D[HKDF-SHA256<br/>to AES-256 key<br/>hybrid: both secrets] --> E[AES-256-GCM<br/>authenticated encryption] --> F[Digital signature<br/>ECDSA / ML-DSA / SLH-DSA]
+    end
+    subgraph R3[" "]
+        direction LR
+        H[Receiver: replay check<br/>single-use transaction ID] --> I[Decrypt + GCM tag check<br/>tamper / wrong key rejected] --> J[Verify signature]
     end
     R1 --> R2
     R2 --> G[Protected transaction<br/>ciphertext + signature + audit metadata]
+    G --> R3
     style C fill:#FCEAEA,stroke:#C44E52

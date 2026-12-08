@@ -34,8 +34,10 @@ graph TD
     H --> K
     I --> K
     J --> K
+    T[Layer 3: quantum threat analysis<br/>simulated Shor N=15,21 / Grover n<=6<br/>+ literature resource estimates] -. motivates PQC choice<br/>does not use fraud score .-> F
     style D fill:#FCEAEA,stroke:#C44E52
     style J fill:#FCEAEA,stroke:#C44E52
+    style T fill:#E8F0FA,stroke:#4C72B0
 """
 
 DIAGRAMS["layer1_experimental_workflow"] = """
@@ -94,11 +96,36 @@ flowchart TB
     end
     subgraph R2[" "]
         direction LR
-        D[HKDF-SHA256<br/>to AES-256 key] --> E[AES-256-GCM<br/>authenticated encryption] --> F[Digital signature<br/>ECDSA / ML-DSA / SLH-DSA]
+        D[HKDF-SHA256<br/>to AES-256 key<br/>hybrid: both secrets] --> E[AES-256-GCM<br/>authenticated encryption] --> F[Digital signature<br/>ECDSA / ML-DSA / SLH-DSA]
+    end
+    subgraph R3[" "]
+        direction LR
+        H[Receiver: replay check<br/>single-use transaction ID] --> I[Decrypt + GCM tag check<br/>tamper / wrong key rejected] --> J[Verify signature]
     end
     R1 --> R2
     R2 --> G[Protected transaction<br/>ciphertext + signature + audit metadata]
+    G --> R3
     style C fill:#FCEAEA,stroke:#C44E52
+"""
+
+DIAGRAMS["layer3_quantum_threat"] = """
+flowchart TB
+    subgraph S[Shor: factoring / discrete log]
+        direction LR
+        S1[gcd check] --> S2[QPE order finding<br/>8 counting + 4 work qubits] --> S3[Continued fractions] --> S4[Validate order<br/>a^r = 1 mod N, r even] --> S5[gcd -> 15 = 3 x 5]
+    end
+    subgraph G[Grover: unstructured search]
+        direction LR
+        G1[Uniform superposition] --> G2[Phase oracle<br/>marks one item] --> G3[Diffusion] --> G4[Repeat ~ pi/4 sqrt N<br/>then measure]
+        G3 -. loop .-> G2
+    end
+    S --> X[Measured here, simulation:<br/>Shor N=15: 12 qubits, 230 CX<br/>Grover: near random at n = 6 under device noise]
+    G --> X
+    X --> Y[Literature: RSA-2048 ~6,000 logical qubits,<br/>~10^9 Toffolis, ~20 M physical qubits;<br/>AES-256 ~2^128 sequential Grover calls]
+    Y --> Z[Layer 2 response: ML-KEM / ML-DSA replace RSA/ECC;<br/>AES-256-GCM kept]
+    style X fill:#E8F0FA,stroke:#4C72B0
+    style Y fill:#FCEAEA,stroke:#C44E52
+    style Z fill:#EAF5EA,stroke:#55A868
 """
 
 DIAGRAMS["bb84_protocol_diagram"] = """
