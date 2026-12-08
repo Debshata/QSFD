@@ -21,3 +21,7 @@ added with `git add -f`.
 | `results/layer1/` | Layer 1 research scripts (`scripts/research/`) | **Authoritative** Layer 1 results (unchanged) |
 | `results/integration/` | `scripts/integration/` | **Authoritative** Layer 1 -> Layer 2 routing experiment (unchanged) |
 | `results/final/final_results.json` | `scripts/final/` | Consolidated numbers for the LaTeX report (October state; not regenerated in this run) |
+| `results/layer3/raw/` | `scripts/layer3/run_shor_experiments.py`, `run_grover_experiments.py` (2026-12-08) | **Authoritative** Layer 3 raw counts with provenance |
+| `results/layer3/processed/` | same | **Authoritative** Layer 3 summaries (Wilson CIs, TVD) |
+| `results/layer3/tables/` | `scripts/layer3/build_layer3_tables.py` | Literature estimates (labelled), toy-vs-literature gap, threat matrix |
+| `results/layer3/figures/` | `scripts/layer3/make_layer3_figures.py` | Figures, each drawn from the CSVs above |

@@ -11,6 +11,7 @@ Start here to find a finding, its write-up, its data and the code that produced 
 | PQC: reference papers vs. implementation | `docs/research/pqc/REFERENCE_PAPER_IMPLEMENTATION_MAP.md` | | |
 | Layer 2 (October write-ups) | `docs/research/layer2/LAYER2_*.md` | `results/layer2/` | `scripts/security/` |
 | BB84 simulation | `docs/research/layer2/LAYER2_FINAL_RESULTS.md` section 3 | `results/layer2/bb84_*` | `src/security/qkd/` |
+| Layer 3: Shor and Grover (simulation) | `docs/research/layer3/LAYER3_FINAL_RESULTS.md`, `EXPERIMENT_PROTOCOL.md`, `REFERENCE_PAPER_IMPLEMENTATION_MAP.md` | `results/layer3/` | `src/quantum_attacks/`, `scripts/layer3/`, `research/layer3/Layer_3_Quantum_Attack_Analysis.ipynb` |
 | IBM Quantum hardware | `docs/research/ibm_quantum/` | `results/ibm_quantum/` | `scripts/ibm_quantum/`, `scripts/run_ibm_hardware.py` |
 | Layer 1 -> Layer 2 integration | `docs/research/integration/` | `results/integration/` | `scripts/integration/` |
 | Protocols fixed before results | `docs/protocols/` | | |

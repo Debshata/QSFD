@@ -242,13 +242,13 @@ of invention.
 - Post-quantum benchmarks compare a pure-Python reference with the compiled `pqcrypto` package (not native liboqs, which could not be
   built here); absolute latencies are machine- and build-specific.
 - IBM Quantum hardware runs validate selected circuits only (single backend, five jobs within one calibration window); they are not
-  physical QKD and the full fraud classifier was not run on hardware. Shor's algorithm is not implemented.
+  physical QKD and the full fraud classifier was not run on hardware. Layer 3 Shor/Grover work is simulation only (no new QPU jobs).
 - BB84 is a software simulation with no physical channel; a second, independent Qiskit circuit-level
   implementation adds a simple bit-flip channel noise model and cross-validates the original simulator, but
   neither implementation involves a physical channel or hardware.
 - No concurrency/load testing exists.
 - The integration experiment's null/negative findings were measured on one dataset and threshold configuration.
-- Layer 3 (attack simulation) is not implemented.
+- Layer 3 covers small-scale Shor (N = 15, 21) and Grover (n <= 6) only; MITM, replay and adversarial-ML attack simulations are not implemented.
 
 Full list: [`reports/materials/LIMITATIONS.md`](reports/materials/LIMITATIONS.md),
 [`reports/materials/THREATS_TO_VALIDITY.md`](reports/materials/THREATS_TO_VALIDITY.md).
@@ -323,13 +323,27 @@ minute each. Diagrams are Mermaid (`.mmd` source in `artifacts/diagrams_src/`, r
 - Integration experiment protocol committed before results were seen: [`docs/protocols/LAYER2_INTEGRATION_PROTOCOL.md`](docs/protocols/LAYER2_INTEGRATION_PROTOCOL.md).
 - Every figure/table in the notebooks and final report cites its source artifact.
 
-## Future Work — Layer 3
+## Layer 3 — Small-Scale Shor and Grover
 
-Explicitly deferred: MITM, replay, brute-force, and adversarial ML (evasion/poisoning) attack simulations;
-illustrative (non-production-scale) demonstrations of Shor's and Grover's algorithms — **no claim is made that
-this project has broken real RSA, ECC, or AES**; QKD-specific attacks beyond intercept-resend; formal
-cryptographic migration-risk analysis; a production dashboard/API. Full scope:
-[`reports/materials/FUTURE_WORK_LAYER3.md`](reports/materials/FUTURE_WORK_LAYER3.md).
+`src/quantum_attacks/` implements Shor order finding (full classical pipeline, factors never hard-coded; compiled
+N = 15 and generic constructions, disclosed as such) and a reusable Grover oracle. Simulated with Qiskit Aer, ideal
+and noisy (depolarizing grid and the FakeMarrakesh device model):
+
+- Ideal Shor recovers 15 = 3 x 5 at the theoretical rate (~0.50 for all six bases; N = 21 order recovery 0.320 vs 0.322).
+- Compiled N = 15 circuit: 12 qubits, 230 CX; generic N = 21 already needs ~40k CX. RSA-2048 needs ~6,000 logical
+  qubits and ~10^9 Toffolis (Gidney & Ekera 2021, literature).
+- Grover matches sin^2((2k+1)theta) for n = 2..5; under device-level noise its advantage over random guessing is
+  nearly gone at n = 6 (~1,000 two-qubit gates). AES-256 keeps ~128-bit security against Grover.
+- **No claim is made that this project has broken real RSA, ECC, or AES.**
+
+Results: [`docs/research/layer3/LAYER3_FINAL_RESULTS.md`](docs/research/layer3/LAYER3_FINAL_RESULTS.md); notebook:
+[`research/layer3/Layer_3_Quantum_Attack_Analysis.ipynb`](research/layer3/Layer_3_Quantum_Attack_Analysis.ipynb).
+
+## Future Work
+
+Still deferred: MITM, replay, brute-force, and adversarial ML (evasion/poisoning) attack simulations; QKD-specific
+attacks beyond intercept-resend; formal cryptographic migration-risk analysis; a production dashboard/API. See
+[`reports/materials/FUTURE_WORK_LAYER3.md`](reports/materials/FUTURE_WORK_LAYER3.md) (historical scope document).
 
 ## Responsible Interpretation
 

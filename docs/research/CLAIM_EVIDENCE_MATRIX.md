@@ -19,3 +19,11 @@ re-run in the 2026-12-07 session.
 | BB84 simulators agree (MAE 0.0028) and detect intercept-resend | `results/layer2/bb84_*` | `run_bb84_final.py` | VERIFIED earlier; unchanged |
 | Selected circuits ran on IBM hardware (5 jobs, `ibm_marrakesh`) | `results/ibm_quantum/` | not re-run | VERIFIED earlier; immutable |
 | No liboqs measurements exist | `results/layer2/pqc_benchmark_meta.json` | - | VERIFIED |
+| Ideal Shor recovers 15 = 3 x 5 at the theoretical rate (~0.50, 6 bases, compiled and generic) without hard-coded factors | `results/layer3/processed/shor_ideal.csv` | `scripts/layer3/run_shor_experiments.py` | VERIFIED 2026-12-08 (simulation) |
+| Generic Shor N = 21 order recovery 0.320 vs theory 0.322 | `results/layer3/processed/shor_ideal.csv` | same | VERIFIED 2026-12-08 (simulation) |
+| N = 15 Shor factoring stays above the uniform baseline up to p2 ~ 0.02, nearly independent of construction | `results/layer3/processed/shor_noise.csv` | same | VERIFIED; N = 15-specific |
+| Grover success follows sin^2((2k+1)theta), n = 2..5, 3 marked states | `results/layer3/processed/grover_iterations.csv` | `scripts/layer3/run_grover_experiments.py` | VERIFIED 2026-12-08 (simulation) |
+| Noisy Grover near random guessing at n = 6 (FakeMarrakesh 0.032 vs 0.016) | `results/layer3/processed/grover_scaling.csv` | same | VERIFIED 2026-12-08 (simulation) |
+| Historical 2-qubit Grover hardware result 0.9460 | `results/ibm_quantum/backend_runs/A/` | not re-run | VERIFIED; immutable |
+| RSA-2048/3072, P-256, AES-256 attack costs | `results/layer3/tables/literature_resource_estimates.csv` | `scripts/layer3/build_layer3_tables.py` | LITERATURE (not measured) |
+| QSFD broke RSA, ECC or AES | - | - | NOT CLAIMED |
