@@ -9,7 +9,9 @@ identify both benefits and boundaries.
 > **This project does not claim quantum supremacy.** It provides: (1) a statistically supported QML
 > architecture-level improvement, (2) rigorous evidence establishing the *boundary* of that improvement, (3) a
 > real post-quantum cryptography implementation and benchmark, (4) a controlled BB84 simulation, (5) a
-> cost-constrained Layer 1 → Layer 2 integration experiment, and (6) reproducible positive *and* negative results.
+> cost-constrained Layer 1 → Layer 2 integration experiment, (6) small-scale, simulated Shor and Grover experiments
+> that quantify why today's quantum circuits are far from breaking RSA, ECC or AES, and (7) reproducible positive
+> *and* negative results.
 
 ## Central Research Question
 
@@ -17,13 +19,14 @@ identify both benefits and boundaries.
 additional utility, and what practical trade-offs emerge when they are integrated into a fraud-aware financial
 security architecture?*
 
-This decomposes into three investigated dimensions:
+This decomposes into four investigated dimensions:
 
 | Dimension | Question |
 |---|---|
 | **A. Quantum machine learning** | Can quantum model design improve the stability and predictive behavior of a variational quantum fraud detector? |
 | **B. Quantum utility boundary** | Does that improvement translate into superiority or incremental utility over strong classical fraud-detection methods? |
 | **C. Quantum-secure systems** | How can fraud intelligence, post-quantum cryptography, and simulated QKD coexist in an integrated architecture, and what trade-offs result? |
+| **D. Quantum threat** | What do small, implementable Shor and Grover circuits show about the quantum threat to the cryptography Layer 2 protects against, and what keeps them from being practical attacks? |
 
 A conceptual insight emerges from dimension C that shapes the whole architecture:
 
@@ -53,6 +56,7 @@ the baseline.
 | RQ5 | Does the implemented BB84 simulator reproduce expected eavesdropping/noise behavior? | **Yes, under stated simulation conditions** (30/30 trials) | `results/layer2/bb84_summary.csv` |
 | RQ6 | Can Layer 1 risk intelligence improve Layer 2 security orchestration under a pre-specified operational cost budget? | **Not under the tested configurations** | `docs/research/integration/LAYER1_LAYER2_INTEGRATION_EXPERIMENT_RESULTS.md` |
 | RQ7 | What architectural lesson emerges from integrating fraud risk, QML, PQC, and simulated QKD? | Fraud risk and cryptographic-quantum-threat posture must be modeled as separate axes, not one derived from the other | See diagram above |
+| RQ8 | What do small-scale Shor and Grover demonstrations show about the quantum threat to RSA/ECC/AES, and what limits them? | The algorithms behave as theory predicts at toy scale (factor 15, search 32 items); resource, construction and noise gaps of many orders of magnitude separate them from real keys | `docs/research/layer3/LAYER3_FINAL_RESULTS.md` |
 
 ## Layer 1 — Fraud Detection
 
@@ -145,9 +149,12 @@ and is not reproduced. Native `liboqs` could not be built (no CMake/MSVC); **no 
   compiled one, and a hybrid (both classical and PQC) about **1.04×** PQC alone. Signing dominates.
 - PQC adds a fixed ~4.4 KB per message: 15× expansion for a 314-byte transaction, 1.07× for 64 KB.
 - 45/45 tamper, wrong-key and replay cases are rejected at the expected stage.
+- The PQC envelope (`src/security/integration/pqc_envelope.py`) supports hybrid ECDH + ML-KEM key establishment; a test
+  confirms the session key depends on *both* secrets, so breaking ECDH with Shor alone does not expose it.
 - Absolute milliseconds depend on machine state (this machine ran ~2.9× slower on the re-run date); ratios are the
   comparable quantity.
 
+Notebook 2 (section 35d) re-presents this validation from the stored artifacts, including a live envelope demo.
 Older benchmark write-ups: [`LAYER2_FINAL_RESULTS.md`](docs/research/layer2/LAYER2_FINAL_RESULTS.md),
 [`LAYER2_RESULTS.md`](docs/research/layer2/LAYER2_RESULTS.md), [`LAYER2_LIMITATIONS.md`](docs/research/layer2/LAYER2_LIMITATIONS.md).
 
@@ -205,6 +212,55 @@ important systems result: *adding more sophisticated risk signals does not autom
 orchestration* — rejecting a signal that costs more than it's worth is the correct engineering decision, and the
 pre-specified protocol is what makes this conclusion credible rather than post-hoc.
 
+## Layer 3 — Small-Scale Shor and Grover (Quantum Threat Analysis)
+
+Layer 2 adopts post-quantum cryptography because of Shor's and Grover's algorithms. Layer 3 implements both at the
+largest scale that is honest to simulate and measures how far they are from a real attack
+(`src/quantum_attacks/`, Qiskit Aer, ideal and noisy: depolarizing grid plus the `FakeMarrakesh` device model;
+protocol written before the final runs: [`EXPERIMENT_PROTOCOL.md`](docs/research/layer3/EXPERIMENT_PROTOCOL.md)).
+
+**Shor.** Full pipeline: gcd check → quantum order finding (QPE) → continued fractions → order validation → gcds.
+Factors are never hard-coded. Two constructions, disclosed everywhere: a *compiled* N = 15 circuit (small, but it
+relies on knowing the order in advance, as published small-N demos do) and a *generic* one (no prior knowledge, but its
+size explodes with N).
+
+| Result | Value |
+|---|---|
+| Ideal factoring of 15, all six bases (10 seeds × 2048 shots) | ~0.50 each = theory (random-guess baseline 0.086-0.160) |
+| Generic order finding for N = 21 | 0.320 vs theory 0.322 |
+| Compiled N = 15 circuit | 12 qubits, 230 CX (348 two-qubit gates on the device layout) |
+| Generic N = 15 → N = 21 | 1,858 → 40,121 CX |
+| Compiled N = 15 under device noise model | factors 0.405 of the time |
+| RSA-2048 (literature, Gidney & Ekerå 2021) | ~6,000 logical qubits, ~2.7×10⁹ Toffolis, ~20 M physical qubits |
+
+An unexpected result is kept: for N = 15 both constructions degrade almost identically under noise despite the 8×
+gate-count difference, because N = 15's output has only four peaks. This is an artefact of the tiny instance and
+is not generalised.
+
+**Grover.** Reusable phase oracle tested on several marked states, n = 2-6 qubits (4-64 items), iteration sweep from
+zero to past the optimum. Ideal success follows sin²((2k+1)θ) for n = 2-5. Under the device noise model success at
+the optimum is 0.987 / 0.879 / 0.712 / 0.308 / 0.032 for n = 2..6, so at 64 items (~1,000 two-qubit gates) it is
+barely above random guessing (0.016). The historical 2-qubit IBM hardware result (0.9460) is unchanged. Query counts
+are compared as O(N) vs O(√N) oracle calls only, never wall-clock time.
+
+**Threat matrix for Layer 2's primitives.**
+
+| Primitive | Quantum attack | Assessment |
+|---|---|---|
+| RSA-3072, ECDH, ECDSA (P-256) | Shor | Broken by a large fault-tolerant machine; recorded traffic at harvest-now-decrypt-later risk |
+| ML-KEM-768, ML-DSA-65, SLH-DSA | none beyond generic | Not attacked here; rests on FIPS 203/204/205 |
+| AES-256-GCM | Grover | ~2¹²⁸ sequential oracle calls; ~128-bit security, adequate |
+| Hybrid ECDH + ML-KEM | Shor removes the ECDH half only | Session key still protected by ML-KEM |
+
+No new QPU jobs were submitted: a hardware run would characterise one device, not RSA. **No claim is made that this
+project has broken real RSA, ECC, or AES**, demonstrated practical cryptanalysis, or shown quantum advantage. Shor
+and Grover are never trained or evaluated on fraud labels.
+
+Results: [`LAYER3_FINAL_RESULTS.md`](docs/research/layer3/LAYER3_FINAL_RESULTS.md) ·
+audit: [`LAYER3_FINAL_AUDIT.md`](docs/audits/LAYER3_FINAL_AUDIT.md) ·
+notebook: [`Layer_3_Quantum_Attack_Analysis.ipynb`](research/layer3/Layer_3_Quantum_Attack_Analysis.ipynb) ·
+data and figures: `results/layer3/`.
+
 ## Negative Results
 
 Reported with the same rigor as positive findings — see
@@ -219,6 +275,9 @@ Reported with the same rigor as positive findings — see
 - Local-Sum QNN does not beat XGBoost, and does not beat a matched classical capacity control.
 - Categorical and continuous routing behave identically on this dataset; anomaly/quantum-assisted routing fail
   their pre-specified cost budgets.
+- Layer 3: Grover's advantage over random guessing is essentially gone at 64 items under device-level noise; the
+  generic Shor circuit grows ~22× in gates from N = 15 to N = 21; generic Shor on the device model could not even be
+  simulated (19 routed qubits exceed density-matrix memory).
 
 ## Scientifically Meaningful Contributions
 
@@ -230,6 +289,7 @@ Reported with the same rigor as positive findings — see
 | 4. PQC system evaluation | Real, benchmarked ML-KEM/ML-DSA/SLH-DSA implementation; native `liboqs` backend attempted | Integration feasibility + real reference-implementation cost | Universal algorithm performance (native backend unavailable in this environment) |
 | 5. QKD simulation + cross-validation | 180 protocol-simulator BB84 trials + 180 independent Qiskit circuit-level trials across 6 matched conditions | Expected eavesdropping/noise behavior reproduced by two independent implementations (agreement within 0.62 pp) | Physical QKD security |
 | 6. Integrated systems insight | Pre-specified routing ablation | Fraud risk and cryptographic risk must be modeled separately | Risk-adaptive security is universally ineffective |
+| 7. Quantum threat quantification | Shor (N = 15, 21) and Grover (n ≤ 6), ideal + noisy, multi-seed, Wilson CIs, vs literature estimates | The algorithms work as theory says; the gap to cryptographic scale is resources, construction and noise | Any break of RSA/ECC/AES or practical quantum cryptanalysis |
 
 Not claimed as "first" — see [`reports/materials/LITERATURE_MATRIX.csv`](reports/materials/LITERATURE_MATRIX.csv)
 for what prior work already established. The contribution is methodological rigor and integration, not priority
@@ -262,22 +322,24 @@ src/
   qml_experimental/    Research layer (Chow-Liu, QBoost, hybrids, observable studies)
   fraud_engine/        Production inference engine + FraudAssessment contract
   security/            Layer 2: classical/, pqc/, qkd/, policy/, integration/, benchmarking/
+  quantum_attacks/     Layer 3: shor.py, grover.py, circuit_tools.py
   data/                Dataset loading, preprocessing, leakage validation
-tests/                 300 tests (pytest)
+tests/                 348 tests (pytest)
 scripts/
   research/            Historical Layer 1 experiment scripts
   security/            Layer 2 benchmark scripts
   integration/         Layer 1->Layer 2 policy experiment scripts
+  layer3/              Layer 3 Shor/Grover experiments, tables, figures, notebook builder
   notebooks/           Notebook builder/executor scripts, conceptual diagram generator
   reports/             Final report generator
 config/                YAML configuration (datasets, classical, qml, risk policy)
 models/                Trained model artifacts (classical + QML)
 reports/               Layer 1 evaluation reports, QML experimental results, reports/materials/ (final-report source)
-results/               layer1/, layer2/, pqc/, integration/, ibm_quantum/, final/ -- see results/RESULTS_MANIFEST.md
+results/               layer1/, layer2/, pqc/, layer3/, integration/, ibm_quantum/, final/ -- see results/RESULTS_MANIFEST.md
 docs/                  project/ (traceability), protocols/ (locked splits, pre-specified protocols), research/ (all findings)
 artifacts/figures/     Notebook and report figures, organized by layer + diagrams/ (Mermaid-rendered)
 artifacts/diagrams_src/  Mermaid (.mmd) source for every conceptual/architecture diagram
-research/              ONLY the two final Jupyter notebooks
+research/              Final notebooks: Layer 1, Layer 2, and layer3/ (Layer 3)
 ```
 
 ## Installation
@@ -292,7 +354,7 @@ python -m pip install -r requirements.txt
 python -m pytest -q
 ```
 
-300 tests, 0 failures at time of writing (2026-12-07).
+348 tests, 0 failures, 0 skipped at time of writing (2026-12-08).
 
 Reproducing the PQC results (no IBM account needed): see
 [`docs/reproducibility/REPRODUCING_RESULTS.md`](docs/reproducibility/REPRODUCING_RESULTS.md).
@@ -303,6 +365,15 @@ python scripts/security/analyze_pqc_backends.py
 python scripts/security/run_pqc_banking_experiments.py
 ```
 
+Reproducing Layer 3 (simulation only, no IBM account needed; the two experiment scripts take ~30 min):
+
+```bash
+python scripts/layer3/run_shor_experiments.py
+python scripts/layer3/run_grover_experiments.py
+python scripts/layer3/build_layer3_tables.py
+python scripts/layer3/make_layer3_figures.py
+```
+
 IBM Quantum credentials, if ever needed, go in a local `.env` (template: `.env.example`); never commit them.
 
 ## Research Notebooks
@@ -310,9 +381,10 @@ IBM Quantum credentials, if ever needed, go in a local `.env` (template: `.env.e
 ```bash
 python scripts/notebooks/build_notebook_1.py && python scripts/notebooks/execute_notebooks.py research/01_Layer1_Fraud_Detection_Research.ipynb
 python scripts/notebooks/build_notebook_2.py && python scripts/notebooks/execute_notebooks.py research/02_Layer2_Quantum_Secure_Cryptography_Research.ipynb
+python scripts/layer3/build_layer3_notebook.py && jupyter nbconvert --to notebook --execute --inplace research/layer3/Layer_3_Quantum_Attack_Analysis.ipynb
 ```
 
-Both load real, previously-computed artifacts (never retrain expensive models inline) and run in well under a
+All load real, previously-computed artifacts (never retrain expensive models inline) and run in well under a
 minute each. Diagrams are Mermaid (`.mmd` source in `artifacts/diagrams_src/`, rendered via
 `scripts/notebooks/make_conceptual_diagrams.py`, which requires Node.js/`npx`).
 
@@ -322,22 +394,6 @@ minute each. Diagrams are Mermaid (`.mmd` source in `artifacts/diagrams_src/`, r
 - Locked quantum research subset: [`docs/protocols/locked_split.json`](docs/protocols/locked_split.json) (fingerprint `2da40ffb169cd76b`).
 - Integration experiment protocol committed before results were seen: [`docs/protocols/LAYER2_INTEGRATION_PROTOCOL.md`](docs/protocols/LAYER2_INTEGRATION_PROTOCOL.md).
 - Every figure/table in the notebooks and final report cites its source artifact.
-
-## Layer 3 — Small-Scale Shor and Grover
-
-`src/quantum_attacks/` implements Shor order finding (full classical pipeline, factors never hard-coded; compiled
-N = 15 and generic constructions, disclosed as such) and a reusable Grover oracle. Simulated with Qiskit Aer, ideal
-and noisy (depolarizing grid and the FakeMarrakesh device model):
-
-- Ideal Shor recovers 15 = 3 x 5 at the theoretical rate (~0.50 for all six bases; N = 21 order recovery 0.320 vs 0.322).
-- Compiled N = 15 circuit: 12 qubits, 230 CX; generic N = 21 already needs ~40k CX. RSA-2048 needs ~6,000 logical
-  qubits and ~10^9 Toffolis (Gidney & Ekera 2021, literature).
-- Grover matches sin^2((2k+1)theta) for n = 2..5; under device-level noise its advantage over random guessing is
-  nearly gone at n = 6 (~1,000 two-qubit gates). AES-256 keeps ~128-bit security against Grover.
-- **No claim is made that this project has broken real RSA, ECC, or AES.**
-
-Results: [`docs/research/layer3/LAYER3_FINAL_RESULTS.md`](docs/research/layer3/LAYER3_FINAL_RESULTS.md); notebook:
-[`research/layer3/Layer_3_Quantum_Attack_Analysis.ipynb`](research/layer3/Layer_3_Quantum_Attack_Analysis.ipynb).
 
 ## Future Work
 
@@ -349,7 +405,8 @@ attacks beyond intercept-resend; formal cryptographic migration-risk analysis; a
 
 This project's quantum findings are scoped narrowly and deliberately: a real, statistically validated
 architecture-level result exists (Local-Sum observable design), and it does not extend to claims of quantum
-superiority, quantum supremacy, or physical quantum-secure communication. Readers — researchers, evaluators, or
+superiority, quantum supremacy, or physical quantum-secure communication. Layer 3's Shor and Grover runs are
+textbook-scale demonstrations; every cryptographic-scale cost quoted is a literature estimate. Readers — researchers, evaluators, or
 recruiters — should come away understanding both what worked and what did not, and why each boundary matters.
 
 ## Citation
@@ -362,6 +419,6 @@ See [`CITATION.cff`](CITATION.cff).
 - [`docs/research/CLAIM_EVIDENCE_MATRIX.md`](docs/research/CLAIM_EVIDENCE_MATRIX.md), [`results/RESULTS_MANIFEST.md`](results/RESULTS_MANIFEST.md)
 
 - [`docs/project/PROJECT_REQUIREMENTS_TRACEABILITY.md`](docs/project/PROJECT_REQUIREMENTS_TRACEABILITY.md)
-- [`docs/research/layer1/`](docs/research/layer1/), [`docs/research/layer2/`](docs/research/layer2/), [`docs/research/integration/`](docs/research/integration/), [`docs/research/literature/`](docs/research/literature/)
+- [`docs/research/layer1/`](docs/research/layer1/), [`docs/research/layer2/`](docs/research/layer2/), [`docs/research/layer3/`](docs/research/layer3/), [`docs/research/integration/`](docs/research/integration/), [`docs/research/literature/`](docs/research/literature/)
 - [`reports/materials/`](reports/materials/) — literature review, claim-evidence matrix, figure/table/equation indices, final report DOCX source material
 - [`QSFD Minor Project Report.docx`](QSFD%20Minor%20Project%20Report.docx) — the complete standalone research report
